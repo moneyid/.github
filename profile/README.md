@@ -1,47 +1,16 @@
-# Paying with crypto shouldn't feel like defusing a bomb
+# MoneyID
 
-You know the drill. Someone sends you a 42-character hex address. You copy it, paste it, triple-check it, pick the right network from a dropdown, pick the right token from another dropdown, manually type the amount, hold your breath, and hit send.
-
-**One wrong character and your money is gone forever.**
-
-Meanwhile, paying with a credit card is: tap.
+A protocol for discoverable crypto payments. A MoneyID address -- `alice@shop.co` -- resolves to the receiver's supported currencies, chains, amounts, and a fresh deposit address.
 
 ---
 
-## MoneyID fixes this
+## Problem
 
-A MoneyID is a human-readable address -- like `alice@shop.co` -- that tells the wallet *everything*: what currencies the receiver accepts, on which chains, for how much, and where to send it. One scan, one tap, done.
-
-```
-  Before                              After
-  ──────                              ─────
-  0x7a250d5630B4cF539739dF2C...       alice@shop.co
-  "Is this Ethereum or Base?"         Wallet already knows.
-  "USDT or USDC?"                     Wallet already knows.
-  "How much was it again?"            Wallet already knows.
-  *copies address, prays*             Tap. Paid. Receipt.
-```
+Stablecoin payments have no discovery layer. A wallet address carries no information about accepted tokens, supported chains, or expected amounts. Senders select a network from a dropdown, pick the token, enter the amount manually, and paste a hex address. QR codes encode the address alone.
 
 ---
 
-## See it in action
-
-```
-Merchant terminal shows QR code:  moneyid:shop+order-42@merchant.co
-
-Customer scans it. Wallet:
-  1. Resolves the address  -->  finds USDT on Tron, USDC on Base, USDC on Solana
-  2. Shows: "Pay $25.00 to CoffeeShop for Order #42"
-  3. Customer picks USDC on Base, taps Pay
-  4. Wallet sends to a fresh address with the exact amount
-  5. Done. Terminal confirms. Receipt prints.
-```
-
-No copy-pasting. No manual amounts. No wrong network. No lost funds.
-
----
-
-## How it works (it's embarrassingly simple)
+## Protocol overview
 
 ```
 1. Wallet sees        alice@shop.co
@@ -53,48 +22,49 @@ No copy-pasting. No manual amounts. No wrong network. No lost funds.
 7. Wallet sends       on-chain transfer
 ```
 
-Plain HTTPS. Plain JSON. No bech32 encoding. No special tooling. If you can make an API call, you can implement MoneyID.
+Transport is HTTPS. Payloads are JSON.
 
 ---
 
-## Why not just use...
+## Point-of-sale example
 
-|  | LNURL | UMA | Raw Addresses | **MoneyID** |
-|---|---|---|---|---|
-| Docs you need to read to accept a payment | 9+ | 6 | N/A | **1** |
-| Multi-chain | No | Partial | One chain per address | **Any chain** |
-| Stablecoin native | No | Partial | Yes, but no discovery | **Yes** |
-| Amount embedded in QR | Yes | Yes | No | **Yes** |
-| Human-readable address | Yes | Yes | Partial | **Yes** |
-| Fresh address per payment | Yes | Yes | No | **Yes** |
-| Rich metadata | Scattered across 9 docs | Yes | No | **Yes** |
-| Compliance overhead | None | Heavy | None | **None** |
+```
+Terminal QR:  moneyid:shop+order-42@merchant.co
 
----
+Customer scans → wallet resolves → USDT on Tron, USDC on Base, USDC on Solana
+Wallet shows: "Pay $25.00 to CoffeeShop for Order #42"
+Amount is fixed. Customer picks USDC on Base, confirms.
+Fresh address. Terminal confirms. Receipt prints.
+```
 
-## Works everywhere people pay
-
-**Point of sale** -- Terminal shows QR. Customer scans. Amount is fixed. One tap. Receipt prints.
-
-**Online invoices** -- Checkout page shows MoneyID. Wallet resolves amount, currency, memo. Pay and get confirmation.
-
-**Donations and tips** -- Open amount. Supporter picks how much and in what currency. Creator gets paid on their preferred chain.
+Also supports invoices (fixed amount + tag) and open-amount flows (tips, donations).
 
 ---
 
-## Start building
+## Comparison
 
-The entire protocol is two documents. That's it.
-
-| Spec | What it covers |
-|------|---------------|
-| [MIP-01: Protocol Foundation](https://github.com/moneyid/mips/blob/main/01.md) | Address format, URI scheme, URL resolution, transport rules |
-| [MIP-02: Pay](https://github.com/moneyid/mips/blob/main/02.md) | Complete payment flow: discovery, currencies, chains, payment instructions, metadata, success actions |
-
-You read one doc, you can implement the full payment flow. No chasing cross-references across a dozen specs.
+|  | Raw Addresses | ENS / .sol | **MoneyID** |
+|---|---|---|---|
+| Multi-chain | One chain per address | One chain per name | **Any chain** |
+| Currency discovery | No | No | **Yes** |
+| Amount in QR | No | No | **Yes** |
+| Human-readable | No | Yes | **Yes** |
+| Fresh address per payment | No | No | **Yes** |
+| Metadata | No | No | **Yes** |
 
 ---
 
-**Open protocol. MIT licensed. Built for builders.**
+## Specifications
 
-[Read the specs](https://github.com/moneyid/mips) -- [Open an issue](https://github.com/moneyid/mips/issues) -- [Join the discussion](https://github.com/moneyid/mips/discussions)
+| Spec | Covers |
+|------|--------|
+| [MIP-01](https://github.com/moneyid/mips/blob/main/01.md) | Address format, URI scheme, URL resolution, transport rules |
+| [MIP-02](https://github.com/moneyid/mips/blob/main/02.md) | Payment flow: discovery, currencies, chains, payment instructions, metadata, success actions |
+
+Two documents. Each is self-contained.
+
+---
+
+Open protocol. MIT licensed.
+
+[Specs](https://github.com/moneyid/mips) · [Issues](https://github.com/moneyid/mips/issues) · [Discussion](https://github.com/moneyid/mips/discussions)
